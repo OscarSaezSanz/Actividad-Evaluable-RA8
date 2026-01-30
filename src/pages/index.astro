@@ -1,0 +1,135 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="EcoData Solutions - Digitalización y Sostenibilidad" activePage="index">
+    <!-- Hero Section -->
+    <section class="py-5 text-white" style="min-height: 70vh; display: flex; align-items: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        <div class="container">
+            <div class="text-center">
+                <h1 class="display-3 display-md-2 fw-bold mb-3 mb-md-4">
+                    Sistema de Gestión de Indicadores
+                </h1>
+                <p class="lead fs-5 fs-md-3 mb-4 mb-md-5 px-2 px-md-0">
+                    Plataforma integral para la medición y análisis de indicadores de 
+                    <span class="bg-primary text-white px-2 px-md-3 py-1 py-md-2 rounded fw-bold d-inline-block my-1">Digitalización</span> y 
+                    <span class="bg-success text-white px-2 px-md-3 py-1 py-md-2 rounded fw-bold d-inline-block my-1">Sostenibilidad</span> empresarial
+                </p>
+                <div class="d-grid gap-3 d-md-flex justify-content-center">
+                    <a href="/indicadores" class="btn btn-light btn-lg px-4 px-md-5 py-2 py-md-3 fs-6 fs-md-5">
+                        <i class="bi bi-arrow-right-circle"></i> Ver Indicadores
+                    </a>
+                    <a href="/galeria" class="btn btn-outline-light btn-lg px-4 px-md-5 py-2 py-md-3 fs-6 fs-md-5">
+                        <i class="bi bi-images"></i> Galería
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Funcionalidades -->
+    <section class="py-5 bg-light">
+        <div class="container">
+            <div class="row text-center mb-5">
+                <div class="col-12">
+                    <h2 class="display-5 fw-bold mb-3">Funcionalidades de la Plataforma</h2>
+                    <p class="lead text-muted">
+                        Herramientas completas para la gestión de indicadores
+                    </p>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card text-center h-100 border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <div class="feature-icon mb-3">
+                                <i class="bi bi-list-ul display-4 text-primary"></i>
+                            </div>
+                            <h4 class="card-title">Consulta de Indicadores</h4>
+                            <p class="card-text">
+                                Visualiza todos los indicadores registrados con información detallada 
+                                y actualizada en tiempo real desde nuestra API REST.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card text-center h-100 border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <div class="feature-icon mb-3">
+                                <i class="bi bi-funnel display-4 text-info"></i>
+                            </div>
+                            <h4 class="card-title">Filtros Avanzados</h4>
+                            <p class="card-text">
+                                Aplica múltiples criterios de búsqueda: por tipo (Digitalización/Sostenibilidad), 
+                                categoría y ámbito de aplicación.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card text-center h-100 border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <div class="feature-icon mb-3">
+                                <i class="bi bi-bar-chart-fill display-4 text-success"></i>
+                            </div>
+                            <h4 class="card-title">Análisis Estadístico</h4>
+                            <p class="card-text">
+                                Obtén resúmenes visuales con totales por tipo, gráficos de distribución 
+                                y análisis agregados de los datos.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card text-center h-100 border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <div class="feature-icon mb-3">
+                                <i class="bi bi-plus-circle display-4 text-warning"></i>
+                            </div>
+                            <h4 class="card-title">Crear Indicadores</h4>
+                            <p class="card-text">
+                                Agrega nuevos indicadores al sistema mediante formularios validados 
+                                que garantizan la integridad de los datos.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card text-center h-100 border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <div class="feature-icon mb-3">
+                                <i class="bi bi-pencil-square display-4 text-secondary"></i>
+                            </div>
+                            <h4 class="card-title">Editar Indicadores</h4>
+                            <p class="card-text">
+                                Modifica los datos de indicadores existentes de forma sencilla 
+                                y segura a través de la API REST.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card text-center h-100 border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <div class="feature-icon mb-3">
+                                <i class="bi bi-trash display-4 text-danger"></i>
+                            </div>
+                            <h4 class="card-title">Eliminar Indicadores</h4>
+                            <p class="card-text">
+                                Elimina indicadores obsoletos o incorrectos con confirmación previa 
+                                para evitar pérdidas accidentales de datos.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</Layout>

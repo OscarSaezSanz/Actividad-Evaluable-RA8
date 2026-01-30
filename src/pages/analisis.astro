@@ -1,0 +1,211 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Análisis Estadístico - EcoData Solutions" activePage="analisis">
+    <!-- Header -->
+    <section class="py-5 bg-light">
+        <div class="container text-center">
+            <h1 class="display-4 fw-bold mb-3">
+                <i class="bi bi-bar-chart-fill"></i> Análisis Estadístico
+            </h1>
+            <p class="lead text-muted">
+                Obtén resúmenes visuales con totales por tipo, gráficos de distribución y análisis agregados de los datos
+            </p>
+        </div>
+    </section>
+
+    <!-- Contenido Principal -->
+    <div class="container mt-5">
+        <!-- Loading -->
+        <div id="loadingSpinner" class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Cargando...</span>
+            </div>
+        </div>
+
+        <!-- Estadísticas -->
+        <div id="estadisticasContainer" style="display: none;">
+            <!-- Resumen -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card text-center border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <h3 class="text-primary mb-0" id="totalIndicadores">0</h3>
+                            <p class="text-muted mb-0">Total</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <h3 class="text-info mb-0" id="totalDigitalizacion">0</h3>
+                            <p class="text-muted mb-0">Digitalización</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <h3 class="text-success mb-0" id="totalSostenibilidad">0</h3>
+                            <p class="text-muted mb-0">Sostenibilidad</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <h3 class="text-warning mb-0" id="totalCategorias">0</h3>
+                            <p class="text-muted mb-0">Categorías</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Indicadores por Categoría</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Categoría</th>
+                                            <th class="text-center">Digitalización</th>
+                                            <th class="text-center">Sostenibilidad</th>
+                                            <th class="text-center">Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tablaCategorias"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sin datos -->
+        <div id="sinDatos" class="alert alert-info text-center" style="display: none;">
+            <i class="bi bi-info-circle"></i> No hay datos disponibles
+        </div>
+    </div>
+
+    <script is:inline>
+        const CONFIG = {
+            API_BASE_URL: 'https://localhost:7045/api/indicadores',
+            ALERT_TIMEOUT: 5000
+        };
+        window.CONFIG = CONFIG;
+    </script>
+
+    <script>
+        import '../scripts/api.ts';
+
+        interface Indicador {
+            id?: number;
+            tipo: string;
+            categoria: string;
+            nombre: string;
+            descripcion: string | null;
+            valor: number;
+            unidad: string | null;
+            fecha: string;
+            ambito: string;
+        }
+
+        interface CategoriasData {
+            [key: string]: {
+                digitalizacion: number;
+                sostenibilidad: number;
+            };
+        }
+
+        let indicadores: Indicador[] = [];
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await cargarEstadisticas();
+        });
+
+        async function cargarEstadisticas() {
+            const spinner = document.getElementById('loadingSpinner');
+            const container = document.getElementById('estadisticasContainer');
+            const sinDatos = document.getElementById('sinDatos');
+
+            if (spinner) spinner.style.display = 'block';
+            if (container) container.style.display = 'none';
+            if (sinDatos) sinDatos.style.display = 'none';
+
+            try {
+                indicadores = await window.obtenerIndicadores();
+
+                if (spinner) spinner.style.display = 'none';
+
+                if (indicadores.length === 0) {
+                    if (sinDatos) sinDatos.style.display = 'block';
+                    return;
+                }
+
+                if (container) container.style.display = 'block';
+                mostrarEstadisticas();
+            } catch (error) {
+                if (spinner) spinner.style.display = 'none';
+                if (sinDatos) sinDatos.style.display = 'block';
+                console.error('Error al cargar estadísticas:', error);
+            }
+        }
+
+        function mostrarEstadisticas() {
+            // Totales
+            const total = indicadores.length;
+            const digitalizacion = indicadores.filter(i => i.tipo === 'Digitalización').length;
+            const sostenibilidad = indicadores.filter(i => i.tipo === 'Sostenibilidad').length;
+            const categorias = new Set(indicadores.map(i => i.categoria)).size;
+
+            const totalEl = document.getElementById('totalIndicadores');
+            const digitalEl = document.getElementById('totalDigitalizacion');
+            const sostenEl = document.getElementById('totalSostenibilidad');
+            const categoriasEl = document.getElementById('totalCategorias');
+
+            if (totalEl) totalEl.textContent = total.toString();
+            if (digitalEl) digitalEl.textContent = digitalizacion.toString();
+            if (sostenEl) sostenEl.textContent = sostenibilidad.toString();
+            if (categoriasEl) categoriasEl.textContent = categorias.toString();
+
+            // Tabla por categorías
+            const categoriasData: CategoriasData = {};
+            indicadores.forEach(ind => {
+                if (!categoriasData[ind.categoria]) {
+                    categoriasData[ind.categoria] = { digitalizacion: 0, sostenibilidad: 0 };
+                }
+                if (ind.tipo === 'Digitalización') {
+                    categoriasData[ind.categoria].digitalizacion++;
+                } else {
+                    categoriasData[ind.categoria].sostenibilidad++;
+                }
+            });
+
+            const tbody = document.getElementById('tablaCategorias') as HTMLTableSectionElement | null;
+            if (tbody) {
+                tbody.innerHTML = '';
+                Object.keys(categoriasData).sort().forEach(cat => {
+                    const data = categoriasData[cat];
+                    const totalCat = data.digitalizacion + data.sostenibilidad;
+                    const row = tbody.insertRow();
+                    row.innerHTML = `
+                        <td><strong>${cat}</strong></td>
+                        <td class="text-center">${data.digitalizacion}</td>
+                        <td class="text-center">${data.sostenibilidad}</td>
+                        <td class="text-center"><strong>${totalCat}</strong></td>
+                    `;
+                });
+            }
+
+            console.log('Estadísticas cargadas:', { total, digitalizacion, sostenibilidad, categorias });
+        }
+    </script>
+</Layout>

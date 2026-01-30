@@ -1,0 +1,155 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Editar Indicador - EcoData Solutions" activePage="indicadores">
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-pencil-square"></i> Editar Indicador</h2>
+            <a href="/indicadores" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+        </div>
+
+        <div id="alertContainer"></div>
+
+        <div id="loadingSpinner" class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Cargando...</span>
+            </div>
+        </div>
+
+        <div id="formContainer" style="display: none;">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">Formulario de Edición</h5>
+                </div>
+                <div class="card-body">
+                    <form id="editForm">
+                        <input type="hidden" id="editId">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Tipo *</label>
+                                <select class="form-select" id="editTipo" required>
+                                    <option value="Digitalización">Digitalización</option>
+                                    <option value="Sostenibilidad">Sostenibilidad</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Categoría *</label>
+                                <input type="text" class="form-control" id="editCategoria" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Nombre *</label>
+                                <input type="text" class="form-control" id="editNombre" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Descripción</label>
+                                <textarea class="form-control" id="editDescripcion" rows="3"></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Valor *</label>
+                                <input type="number" step="0.01" class="form-control" id="editValor" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Unidad</label>
+                                <input type="text" class="form-control" id="editUnidad">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Fecha *</label>
+                                <input type="date" class="form-control" id="editFecha" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Ámbito *</label>
+                                <input type="text" class="form-control" id="editAmbito" required>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-warning">
+                                    Actualizar
+                                </button>
+                                <a href="/indicadores" class="btn btn-secondary">Cancelar</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script is:inline>
+        const CONFIG = {
+            API_BASE_URL: 'https://localhost:7045/api/indicadores'
+        };
+        window.CONFIG = CONFIG;
+    </script>
+
+    <script>
+        import '../scripts/api.ts';
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id');
+
+            if (!id) {
+                window.location.href = '/indicadores';
+                return;
+            }
+
+            const spinner = document.getElementById('loadingSpinner');
+            const formContainer = document.getElementById('formContainer');
+
+            try {
+                const indicador = await window.obtenerIndicadorPorId(parseInt(id));
+                
+                if (!indicador) {
+                    alert('Indicador no encontrado');
+                    window.location.href = '/indicadores';
+                    return;
+                }
+                
+                if (spinner) spinner.style.display = 'none';
+                if (formContainer) formContainer.style.display = 'block';
+
+                // Llenar el formulario
+                (document.getElementById('editId') as HTMLInputElement).value = indicador.id!.toString();
+                (document.getElementById('editTipo') as HTMLSelectElement).value = indicador.tipo;
+                (document.getElementById('editCategoria') as HTMLInputElement).value = indicador.categoria;
+                (document.getElementById('editNombre') as HTMLInputElement).value = indicador.nombre;
+                (document.getElementById('editDescripcion') as HTMLTextAreaElement).value = indicador.descripcion || '';
+                (document.getElementById('editValor') as HTMLInputElement).value = indicador.valor.toString();
+                (document.getElementById('editUnidad') as HTMLInputElement).value = indicador.unidad || '';
+                (document.getElementById('editFecha') as HTMLInputElement).value = indicador.fecha.split('T')[0];
+                (document.getElementById('editAmbito') as HTMLInputElement).value = indicador.ambito;
+            } catch (error) {
+                alert('Error al cargar el indicador');
+                window.location.href = '/indicadores';
+            }
+
+            // Manejar el envío del formulario
+            const form = document.getElementById('editForm') as HTMLFormElement;
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const indicador = {
+                    id: parseInt((document.getElementById('editId') as HTMLInputElement).value),
+                    tipo: (document.getElementById('editTipo') as HTMLSelectElement).value,
+                    categoria: (document.getElementById('editCategoria') as HTMLInputElement).value,
+                    nombre: (document.getElementById('editNombre') as HTMLInputElement).value,
+                    descripcion: (document.getElementById('editDescripcion') as HTMLTextAreaElement).value || null,
+                    valor: parseFloat((document.getElementById('editValor') as HTMLInputElement).value),
+                    unidad: (document.getElementById('editUnidad') as HTMLInputElement).value || null,
+                    fecha: (document.getElementById('editFecha') as HTMLInputElement).value,
+                    ambito: (document.getElementById('editAmbito') as HTMLInputElement).value
+                };
+
+                try {
+                    await window.actualizarIndicadorAPI(indicador.id, indicador);
+                    alert('Indicador actualizado correctamente');
+                    window.location.href = '/indicadores';
+                } catch (error) {
+                    alert('Error al actualizar el indicador');
+                }
+            });
+        });
+    </script>
+</Layout>

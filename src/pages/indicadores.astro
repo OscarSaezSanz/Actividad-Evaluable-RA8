@@ -1,0 +1,281 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Indicadores - EcoData Solutions" activePage="indicadores">
+    <!-- Contenido Principal -->
+    <div class="container mt-4">
+        <!-- Alertas -->
+        <div id="alertContainer"></div>
+
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-graph-up-arrow"></i> Gestión de Indicadores</h2>
+            <a href="/crear" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Nuevo Indicador
+            </a>
+        </div>
+
+        <!-- Resumen Estadístico -->
+        <div class="row mb-4" id="resumenContainer">
+            <div class="col-md-12">
+                <div class="card bg-light">
+                    <div class="card-header">
+                        <i class="bi bi-bar-chart"></i> <strong>Resumen de Indicadores</strong>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center" id="estadisticas">
+                            <!-- Se llenará dinámicamente -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filtros -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-filter"></i> Filtros de Búsqueda
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Filtrar por Tipo</label>
+                        <select id="filtroTipo" class="form-select">
+                            <option value="">Todos los tipos</option>
+                            <option value="Digitalización">Digitalización</option>
+                            <option value="Sostenibilidad">Sostenibilidad</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Filtrar por Categoría</label>
+                        <select id="filtroCategoria" class="form-select">
+                            <option value="">Todas las categorías</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Filtrar por Ámbito</label>
+                        <select id="filtroAmbito" class="form-select">
+                            <option value="">Todos los ámbitos</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-primary me-2" onclick="aplicarFiltros()">
+                            <i class="bi bi-funnel-fill"></i> Aplicar Filtros
+                        </button>
+                        <button class="btn btn-secondary" onclick="limpiarFiltros()">
+                            <i class="bi bi-x-circle"></i> Limpiar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla de Indicadores -->
+        <div id="loadingSpinner" class="text-center py-5" style="display: none;">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Cargando...</span>
+            </div>
+            <p class="mt-2 text-muted">Cargando indicadores...</p>
+        </div>
+
+        <div id="tablaContainer" style="display: none;">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-table"></i> Listado de Indicadores</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Tipo</th>
+                                    <th>Categoría</th>
+                                    <th>Nombre</th>
+                                    <th>Valor</th>
+                                    <th>Fecha</th>
+                                    <th>Ámbito</th>
+                                    <th class="text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="indicadoresTableBody">
+                                <!-- Se llenará dinámicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <p class="mb-0" id="totalIndicadores"></p>
+                </div>
+            </div>
+        </div>
+
+        <div id="emptyMessage" class="alert alert-info text-center" style="display: none;">
+            <i class="bi bi-info-circle"></i>
+            <strong>No hay indicadores para mostrar.</strong>
+            <p class="mb-0">Crea el primer indicador usando el botón "Nuevo Indicador".</p>
+        </div>
+    </div>
+
+    <!-- Modal Crear Indicador -->
+    <div class="modal fade" id="createModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">
+                        <i class="bi bi-plus-circle"></i> Crear Nuevo Indicador
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="createForm">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Tipo *</label>
+                                <select class="form-select" id="createTipo" required>
+                                    <option value="">Selecciona un tipo</option>
+                                    <option value="Digitalización">Digitalización</option>
+                                    <option value="Sostenibilidad">Sostenibilidad</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Categoría *</label>
+                                <input type="text" class="form-control" id="createCategoria" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Nombre *</label>
+                                <input type="text" class="form-control" id="createNombre" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Descripción</label>
+                                <textarea class="form-control" id="createDescripcion" rows="3"></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Valor *</label>
+                                <input type="number" step="0.01" class="form-control" id="createValor" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Unidad</label>
+                                <input type="text" class="form-control" id="createUnidad" placeholder="ej: %, kWh, €">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Fecha *</label>
+                                <input type="date" class="form-control" id="createFecha" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Ámbito *</label>
+                                <input type="text" class="form-control" id="createAmbito" required>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="crearIndicador()">
+                        <i class="bi bi-save"></i> Guardar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Editar Indicador -->
+    <div class="modal fade" id="editModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-warning">
+                    <h5 class="modal-title">
+                        <i class="bi bi-pencil-square"></i> Editar Indicador
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editForm">
+                        <input type="hidden" id="editId">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Tipo *</label>
+                                <select class="form-select" id="editTipo" required>
+                                    <option value="Digitalización">Digitalización</option>
+                                    <option value="Sostenibilidad">Sostenibilidad</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Categoría *</label>
+                                <input type="text" class="form-control" id="editCategoria" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Nombre *</label>
+                                <input type="text" class="form-control" id="editNombre" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Descripción</label>
+                                <textarea class="form-control" id="editDescripcion" rows="3"></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Valor *</label>
+                                <input type="number" step="0.01" class="form-control" id="editValor" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Unidad</label>
+                                <input type="text" class="form-control" id="editUnidad">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Fecha *</label>
+                                <input type="date" class="form-control" id="editFecha" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Ámbito *</label>
+                                <input type="text" class="form-control" id="editAmbito" required>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-warning" onclick="actualizarIndicador()">
+                        <i class="bi bi-save"></i> Actualizar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Ver Detalles -->
+    <div class="modal fade" id="detailsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-white">
+                    <h5 class="modal-title">
+                        <i class="bi bi-eye"></i> Detalles del Indicador
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="detailsContent">
+                    <!-- Se llenará dinámicamente -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script is:inline>
+        // Configuración de la API
+        const CONFIG = {
+            API_BASE_URL: 'https://localhost:7045/api/indicadores',
+            SWAGGER_URL: 'https://localhost:7045/swagger',
+            ALERT_TIMEOUT: 5000,
+            APP_NAME: 'EcoData Solutions',
+            APP_VERSION: '1.0.0'
+        };
+        window.CONFIG = CONFIG;
+    </script>
+    
+    <script>
+        import '../scripts/api.ts';
+        import '../scripts/indicadores.ts';
+    </script>
+</Layout>

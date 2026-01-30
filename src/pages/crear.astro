@@ -1,0 +1,115 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Crear Indicador - EcoData Solutions" activePage="indicadores">
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-plus-circle"></i> Crear Nuevo Indicador</h2>
+            <a href="/indicadores" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form id="createForm">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Tipo *</label>
+                            <select class="form-select" id="createTipo" required>
+                                <option value="">Selecciona un tipo</option>
+                                <option value="Digitalización">Digitalización</option>
+                                <option value="Sostenibilidad">Sostenibilidad</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Categoría *</label>
+                            <input type="text" class="form-control" id="createCategoria" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Nombre *</label>
+                            <input type="text" class="form-control" id="createNombre" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Descripción</label>
+                            <textarea class="form-control" id="createDescripcion" rows="3"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Valor *</label>
+                            <input type="number" step="0.01" class="form-control" id="createValor" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Unidad</label>
+                            <input type="text" class="form-control" id="createUnidad" placeholder="ej: %, kWh, €">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Fecha *</label>
+                            <input type="date" class="form-control" id="createFecha" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Ámbito *</label>
+                            <input type="text" class="form-control" id="createAmbito" required>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">
+                                Guardar
+                            </button>
+                            <a href="/indicadores" class="btn btn-secondary">Cancelar</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script is:inline>
+        const CONFIG = {
+            API_BASE_URL: 'https://localhost:7045/api/indicadores'
+        };
+        window.CONFIG = CONFIG;
+    </script>
+
+    <script>
+        import '../scripts/api.ts';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('createForm') as HTMLFormElement;
+            
+            if (form) {
+                form.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+
+                    const tipo = (document.getElementById('createTipo') as HTMLSelectElement).value;
+                    const categoria = (document.getElementById('createCategoria') as HTMLInputElement).value;
+                    const nombre = (document.getElementById('createNombre') as HTMLInputElement).value;
+                    const descripcion = (document.getElementById('createDescripcion') as HTMLTextAreaElement).value;
+                    const valor = parseFloat((document.getElementById('createValor') as HTMLInputElement).value);
+                    const unidad = (document.getElementById('createUnidad') as HTMLInputElement).value;
+                    const fecha = (document.getElementById('createFecha') as HTMLInputElement).value;
+                    const ambito = (document.getElementById('createAmbito') as HTMLInputElement).value;
+
+                    const indicador = {
+                        tipo,
+                        categoria,
+                        nombre,
+                        descripcion: descripcion || null,
+                        valor,
+                        unidad: unidad || null,
+                        fecha,
+                        ambito
+                    };
+
+                    try {
+                        await window.crearIndicadorAPI(indicador);
+                        alert('Indicador creado correctamente');
+                        window.location.href = '/indicadores';
+                    } catch (error) {
+                        alert('Error al crear el indicador');
+                        console.error(error);
+                    }
+                });
+            }
+        });
+    </script>
+</Layout>
